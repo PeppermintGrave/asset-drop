@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeshDrop — Mobile GLB Creator Uploader</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --success-hover: #059669;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+    p.sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 18px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    input[type="file"] { padding: 10px; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .checkbox-row span {
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    button {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-publish {
+      background: var(--success);
+      margin-top: 10px;
+      display: none;
+    }
+    .btn-publish:hover:not(:disabled) { background: var(--success-hover); }
+    .btn-copy {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-top: 10px;
+      padding: 11px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-top: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .disclaimer {
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+    #log {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+    a { color: #60a5fa; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MeshDrop</h1>
+    <p class="sub">Upload .glb 3D models & publish to Creator Store from mobile</p>
+
+    <div class="note">
+      <strong>API Key Setup:</strong> Generate an Open Cloud key on <a href="https://create.roblox.com/dashboard/credentials" target="_blank">Creator Hub</a> with <code>assets:write</code> and <code>creator-store-product:write</code> permissions, and set Accepted IP to <code>0.0.0.0/0</code>. Keys stay saved locally in your browser only.
+    </div>
+
+    <label for="apiKey">Your Open Cloud API Key</label>
+    <input type="password" id="apiKey" placeholder="Paste your Open Cloud API Key..." />
+
+    <div class="row">
+      <div>
+        <label for="creatorType">Creator Type</label>
+        <select id="creatorType">
+          <option value="userId">User ID</option>
+          <option value="groupId">Group ID</option>
+        </select>
+      </div>
+      <div>
+        <label for="creatorId">Your User / Group ID</label>
+        <input type="number" id="creatorId" placeholder="e.g. 12345678" />
+      </div>
+    </div>
+
+    <label for="displayName">Model Name</label>
+    <input type="text" id="displayName" placeholder="My Mobile 3D Model" maxlength="50" />
+
+    <label for="description">Description</label>
+    <textarea id="description" rows="2" placeholder="Uploaded via Open Cloud"></textarea>
+
+    <label for="glbFile">Select .GLB File (Max 20 MB)</label>
+    <input type="file" id="glbFile" accept=".glb,model/gltf-binary" />
+
+    <label class="checkbox-row" for="autoPublish">
+      <input type="checkbox" id="autoPublish" checked />
+      <span><strong>Auto-Publish to Creator Store (Free)</strong> immediately after upload</span>
+    </label>
+
+    <button id="uploadBtn" onclick="uploadModel()">Upload Model</button>
+    <button id="manualPublishBtn" class="btn-publish" onclick="publishLastAsset()">Publish Uploaded Model to Creator Store</button>
+    <button id="copyIdBtn" class="btn-copy" onclick="copyAssetId()">Copy Asset ID</button>
+    <button class="btn-clear" onclick="clearSavedData()">Clear Saved Key & ID</button>
+
+    <div id="log"></div>
+
+    <div class="disclaimer">
+      Independent community utility using official Open Cloud APIs. Not affiliated with or endorsed by Roblox Corporation.
+    </div>
+  </div>
+
+  <script>
+    const PROXY_BASE_URL = "https://roblox-glb-relay.mysticzxd0.workers.dev";
+    let lastUploadedAssetId = null;
+
+    const savedFields = ["apiKey", "creatorType", "creatorId"];
+    window.addEventListener("DOMContentLoaded", () => {
+      savedFields.forEach(id => {
+        const saved = localStorage.getItem("meshdrop_" + id);
+        if (saved) document.getElementById(id).value = saved;
+      });
+    });
+
+    function saveSettings() {
+      savedFields.forEach(id => {
+        localStorage.setItem("meshdrop_" + id, document.getElementById(id).value.trim());
+      });
+    }
+
+    function clearSavedData() {
+      savedFields.forEach(id => {
+        localStorage.removeItem("meshdrop_" + id);
+        if (id !== "creatorType") document.getElementById(id).value = "";
+      });
+      lastUploadedAssetId = null;
+      document.getElementById("manualPublishBtn").style.display = "none";
+      document.getElementById("copyIdBtn").style.display = "none";
+      logMsg("Saved API key and Creator ID cleared from this browser.");
+    }
+
+    function copyAssetId() {
+      if (!lastUploadedAssetId) return;
+      navigator.clipboard.writeText(String(lastUploadedAssetId)).then(() => {
+        const copyBtn = document.getElementById("copyIdBtn");
+        copyBtn.textContent = `Copied ID: ${lastUploadedAssetId}`;
+        setTimeout(() => {
+          copyBtn.textContent = "Copy Asset ID";
+        }, 2000);
+      });
+    }
+
+    function buildProxyUrl(robloxTarget) {
+      const cleanBase = PROXY_BASE_URL.replace(/\/+$/, "");
+      return `${cleanBase}/?url=${encodeURIComponent(robloxTarget)}`;
+    }
+
+    function logMsg(msg, isError = false) {
+      const log = document.getElementById("log");
+      log.style.display = "block";
+      log.style.color = isError ? "#ef4444" : "#10b981";
+      log.textContent = msg;
+    }
+
+    async function pollOperation(operationPath, apiKey) {
+      const cleanPath = operationPath.replace(/^\/+/, "");
+      const targetUrl = `https://apis.roblox.com/assets/v1/${cleanPath}`;
+      const finalUrl = buildProxyUrl(targetUrl);
+
+      for (let i = 0; i < 15; i++) {
+        await new Promise(r => setTimeout(r, 2500));
+        const res = await fetch(finalUrl, {
+          headers: { "x-api-key": apiKey }
+        });
+        const data = await res.json();
+        if (data.done) return data;
+        logMsg(`Processing .glb on Open Cloud servers... (Attempt ${i + 1}/15)`);
+      }
+      throw new Error("Timed out waiting for asset processing. Check Creator Hub -> Creations.");
+    }
+
+    async function publishToCreatorStore(assetId, apiKey) {
+      const targetUrl = "https://apis.roblox.com/cloud/v2/creator-store-products";
+      const finalUrl = buildProxyUrl(targetUrl);
+
+      const payload = {
+        modelAssetId: String(assetId),
+        published: true,
+        basePrice: {
+          currencyCode: "USD",
+          quantity: {
+            significand: 0,
+            exponent: 0
+          }
+        }
+      };
+
+      const res = await fetch(finalUrl, {
+        method: "POST",
+        headers: {
+          "x-api-key": apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || JSON.stringify(data));
+      }
+      return data;
+    }
+
+    async function publishLastAsset() {
+      if (!lastUploadedAssetId) return;
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const pubBtn = document.getElementById("manualPublishBtn");
+      pubBtn.disabled = true;
+      logMsg(`Publishing Asset ${lastUploadedAssetId} to Creator Store...`);
+
+      try {
+        await publishToCreatorStore(lastUploadedAssetId, apiKey);
+        pubBtn.style.display = "none";
+        logMsg(
+          `PUBLISHED TO CREATOR STORE!\nAsset ID: ${lastUploadedAssetId}\n\nStore Page:\nhttps://create.roblox.com/store/asset/${lastUploadedAssetId}`
+        );
+      } catch (err) {
+        logMsg(
+          `Model uploaded (Asset ID: ${lastUploadedAssetId}), but Creator Store publish failed:\n${err.message}\n\nEnsure your API key has 'creator-store-product:write' permission or configure manually:\nhttps://create.roblox.com/dashboard/creations/store/${lastUploadedAssetId}/configure`,
+          true
+        );
+      } finally {
+        pubBtn.disabled = false;
+      }
+    }
+
+    async function uploadModel() {
+      saveSettings();
+
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const creatorType = document.getElementById("creatorType").value;
+      const creatorId = document.getElementById("creatorId").value.trim();
+      const displayName = document.getElementById("displayName").value.trim();
+      const description = document.getElementById("description").value.trim() || "Uploaded via MeshDrop";
+      const autoPublish = document.getElementById("autoPublish").checked;
+      const file = document.getElementById("glbFile").files[0];
+
+      if (!apiKey || !creatorId || !displayName || !file) {
+        return logMsg("Please fill in your API Key, Creator ID, Model Name, and select a .glb file.", true);
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        return logMsg("File exceeds the 20 MB Open Cloud limit.", true);
+      }
+
+      const btn = document.getElementById("uploadBtn");
+      const pubBtn = document.getElementById("manualPublishBtn");
+      const copyBtn = document.getElementById("copyIdBtn");
+      btn.disabled = true;
+      pubBtn.style.display = "none";
+      copyBtn.style.display = "none";
+      logMsg("Uploading .glb file to Open Cloud...");
+
+      try {
+        const requestPayload = {
+          assetType: "Model",
+          displayName: displayName,
+          description: description,
+          creationContext: {
+            creator: {
+              [creatorType]: String(creatorId)
+            }
+          }
+        };
+
+        const glbBlob = new Blob([file], { type: "model/gltf-binary" });
+
+        const formData = new FormData();
+        formData.append("request", JSON.stringify(requestPayload));
+        formData.append("fileContent", glbBlob, file.name);
+
+        const targetUrl = "https://apis.roblox.com/assets/v1/assets";
+        const finalUrl = buildProxyUrl(targetUrl);
+
+        const response = await fetch(finalUrl, {
+          method: "POST",
+          headers: {
+            "x-api-key": apiKey
+          },
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(JSON.stringify(result, null, 2));
+        }
+
+        if (result.path) {
+          logMsg("Upload accepted! Converting .glb to Model...");
+          const opResult = await pollOperation(result.path, apiKey);
+          if (opResult.response && opResult.response.assetId) {
+            const assetId = opResult.response.assetId;
+            lastUploadedAssetId = assetId;
+            copyBtn.style.display = "block";
+
+            if (autoPublish) {
+              logMsg(`Model created (ID: ${assetId}). Publishing to Creator Store...`);
+              try {
+                await publishToCreatorStore(assetId, apiKey);
+                logMsg(
+                  `SUCCESS & PUBLISHED TO CREATOR STORE!\nAsset ID: ${assetId}\n\nStore Listing:\nhttps://create.roblox.com/store/asset/${assetId}`
+                );
+              } catch (pubErr) {
+                pubBtn.style.display = "block";
+                logMsg(
+                  `Model uploaded (Asset ID: ${assetId}), but auto-publish failed:\n${pubErr.message}\n\nMake sure your API key includes 'creator-store-product:write' permission, then tap the green button above to retry.`,
+                  true
+                );
+              }
+            } else {
+              pubBtn.style.display = "block";
+              logMsg(
+                `UPLOAD SUCCESS!\nAsset ID: ${assetId}\n\nTap the green button above to publish to Creator Store, or configure here:\nhttps://create.roblox.com/dashboard/creations/store/${assetId}/configure`
+              );
+            }
+          } else {
+            logMsg("Operation finished:\n" + JSON.stringify(opResult, null, 2));
+          }
+        } else {
+          logMsg("Response:\n" + JSON.stringify(result, null, 2));
+        }
+      } catch (err) {
+        logMsg(`Upload Failed:\n${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
