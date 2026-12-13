@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AssetDrop — Multi-Format Open Cloud Asset Uploader</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --warn-bg: rgba(245, 158, 11, 0.1);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --warn-text: #fbbf24;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+    p.sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 18px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    input[type="file"] { padding: 10px; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    .badge-info {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .warn-box {
+      font-size: 0.78rem;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      line-height: 1.4;
+      display: none;
+    }
+    button {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-copy {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-top: 10px;
+      padding: 11px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-top: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+    .disclaimer {
+      margin-top: 16px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+    #log {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+    a { color: #60a5fa; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AssetDrop</h1>
+    <p class="sub">Upload 3D models, scripts (.rbxm/.rbxmx), audio, images & animations directly to your inventory</p>
+
+    <div class="badge-info">
+      <strong>API Key Setup:</strong> Create an Open Cloud key on <a href="https://create.roblox.com/dashboard/credentials" target="_blank">Creator Hub</a> with <code>assets:write</code> permission and Accepted IP set to <code>0.0.0.0/0</code>. Keys stay stored locally in your browser only.
+    </div>
+
+    <label for="apiKey">Your Open Cloud API Key</label>
+    <input type="password" id="apiKey" placeholder="Paste your Open Cloud API Key..." />
+
+    <div class="row">
+      <div>
+        <label for="creatorType">Creator Type</label>
+        <select id="creatorType">
+          <option value="userId">User ID</option>
+          <option value="groupId">Group ID</option>
+        </select>
+      </div>
+      <div>
+        <label for="creatorId">Your User / Group ID</label>
+        <input type="number" id="creatorId" placeholder="e.g. 12345678" />
+      </div>
+    </div>
+
+    <label for="assetCategory">Asset Category</label>
+    <select id="assetCategory" onchange="updateCategoryUI()">
+      <option value="Model">3D Model / Scripts Container (.glb, .gltf, .fbx, .rbxm, .rbxmx)</option>
+      <option value="Decal">Decal (.png, .jpg, .jpeg, .bmp, .tga)</option>
+      <option value="Image">Image / Texture (.png, .jpg, .jpeg, .bmp, .tga)</option>
+      <option value="Audio">Audio (.mp3, .ogg, .wav, .flac)</option>
+      <option value="Animation">Animation (.rbxm, .rbxmx)</option>
+      <option value="Video">Video (.mp4, .mov)</option>
+    </select>
+
+    <div id="categoryHint" class="warn-box"></div>
+
+    <label for="displayName">Asset Name</label>
+    <input type="text" id="displayName" placeholder="My Asset Name" maxlength="50" />
+
+    <label for="description">Description</label>
+    <textarea id="description" rows="2" placeholder="Uploaded via AssetDrop"></textarea>
+
+    <label id="fileLabel" for="assetFile">Select File (Max 20 MB)</label>
+    <input type="file" id="assetFile" />
+
+    <button id="uploadBtn" onclick="uploadAsset()">Upload to Inventory</button>
+    <button id="copyIdBtn" class="btn-copy" onclick="copyAssetId()">Copy Asset ID (rbxassetid://)</button>
+    <button class="btn-clear" onclick="clearSavedData()">Clear Saved Key & ID</button>
+
+    <div id="log"></div>
+
+    <div class="disclaimer">
+      Independent community utility using official Open Cloud APIs. Not affiliated with or endorsed by Roblox Corporation.
+    </div>
+  </div>
+
+  <script>
+    const PROXY_BASE_URL = "https://roblox-glb-relay.mysticzxd0.workers.dev";
+    let lastUploadedAssetId = null;
+
+    const CATEGORY_CONFIG = {
+      Model: {
+        accept: ".glb,.gltf,.fbx,.rbxm,.rbxmx,model/gltf-binary,model/gltf+json,model/fbx,model/x-rbxm",
+        maxMB: 20,
+        hint: "Note: Open Cloud uploads all Model assets (including .glb/.fbx and .rbxm/.rbxmx script containers) to your Inventory -> My Packages (or Group Packages). Packages cannot be listed on the Creator Store. Raw .lua/.luau text files must be wrapped inside a .rbxm or .rbxmx model first."
+      },
+      Decal: {
+        accept: ".png,.jpg,.jpeg,.bmp,.tga,image/png,image/jpeg,image/bmp,image/tga",
+        maxMB: 20,
+        hint: "Decals must be under 8000x8000 pixels. Uploading as a Decal creates both a Decal ID and an underlying Image ID."
+      },
+      Image: {
+        accept: ".png,.jpg,.jpeg,.bmp,.tga,image/png,image/jpeg,image/bmp,image/tga",
+        maxMB: 20,
+        hint: "Images must be under 8000x8000 pixels. Best for SurfaceAppearance, ColorMap, and UI textures."
+      },
+      Audio: {
+        accept: ".mp3,.ogg,.wav,.flac,audio/mpeg,audio/ogg,audio/wav,audio/flac",
+        maxMB: 20,
+        hint: "Audio files can be up to 7 minutes long. Monthly quota applies (100/month if ID-verified, 10/month if unverified)."
+      },
+      Animation: {
+        accept: ".rbxm,.rbxmx,model/x-rbxm",
+        maxMB: 20,
+        hint: "Only native KeyframeSequence / CurveAnimation files exported from Studio as .rbxm or .rbxmx are supported."
+      },
+      Video: {
+        accept: ".mp4,.mov,video/mp4,video/mov",
+        maxMB: 3840,
+        hint: "Videos require a 13+ ID-verified account (up to 5 minutes, max 4096x2160 resolution, max 3.75 GB)."
+      }
+    };
+
+    const MIME_MAP = {
+      glb: "model/gltf-binary",
+      gltf: "model/gltf+json",
+      fbx: "model/fbx",
+      rbxm: "model/x-rbxm",
+      rbxmx: "model/x-rbxm",
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      bmp: "image/bmp",
+      tga: "image/tga",
+      mp3: "audio/mpeg",
+      ogg: "audio/ogg",
+      wav: "audio/wav",
+      flac: "audio/flac",
+      mp4: "video/mp4",
+      mov: "video/mov"
+    };
+
+    const savedFields = ["apiKey", "creatorType", "creatorId"];
+    window.addEventListener("DOMContentLoaded", () => {
+      savedFields.forEach(id => {
+        const saved = localStorage.getItem("assetdrop_" + id);
+        if (saved) document.getElementById(id).value = saved;
+      });
+      updateCategoryUI();
+    });
+
+    function updateCategoryUI() {
+      const cat = document.getElementById("assetCategory").value;
+      const cfg = CATEGORY_CONFIG[cat];
+      const fileInput = document.getElementById("assetFile");
+      const fileLabel = document.getElementById("fileLabel");
+      const hintBox = document.getElementById("categoryHint");
+
+      fileInput.accept = cfg.accept;
+      fileInput.value = "";
+      fileLabel.textContent = cfg.maxMB >= 1000
+        ? `Select File (Max ${(cfg.maxMB / 1024).toFixed(2)} GB)`
+        : `Select File (Max ${cfg.maxMB} MB)`;
+
+      if (cfg.hint) {
+        hintBox.style.display = "block";
+        hintBox.textContent = cfg.hint;
+      } else {
+        hintBox.style.display = "none";
+      }
+    }
+
+    function saveSettings() {
+      savedFields.forEach(id => {
+        localStorage.setItem("assetdrop_" + id, document.getElementById(id).value.trim());
+      });
+    }
+
+    function clearSavedData() {
+      savedFields.forEach(id => {
+        localStorage.removeItem("assetdrop_" + id);
+        if (id !== "creatorType") document.getElementById(id).value = "";
+      });
+      lastUploadedAssetId = null;
+      document.getElementById("copyIdBtn").style.display = "none";
+      logMsg("Saved API key and Creator ID cleared from this browser.");
+    }
+
+    function copyAssetId() {
+      if (!lastUploadedAssetId) return;
+      navigator.clipboard.writeText(`rbxassetid://${lastUploadedAssetId}`).then(() => {
+        const copyBtn = document.getElementById("copyIdBtn");
+        copyBtn.textContent = `Copied: rbxassetid://${lastUploadedAssetId}`;
+        setTimeout(() => {
+          copyBtn.textContent = "Copy Asset ID (rbxassetid://)";
+        }, 2200);
+      });
+    }
+
+    function buildProxyUrl(robloxTarget) {
+      const cleanBase = PROXY_BASE_URL.replace(/\/+$/, "");
+      return `${cleanBase}/?url=${encodeURIComponent(robloxTarget)}`;
+    }
+
+    function logMsg(msg, isError = false) {
+      const log = document.getElementById("log");
+      log.style.display = "block";
+      log.style.color = isError ? "#ef4444" : "#10b981";
+      log.textContent = msg;
+    }
+
+    function getMimeType(file) {
+      const ext = file.name.split(".").pop().toLowerCase();
+      return MIME_MAP[ext] || file.type || "application/octet-stream";
+    }
+
+    async function pollOperation(operationPath, apiKey) {
+      const cleanPath = operationPath.replace(/^\/+/, "");
+      const targetUrl = `https://apis.roblox.com/assets/v1/${cleanPath}`;
+      const finalUrl = buildProxyUrl(targetUrl);
+
+      for (let i = 0; i < 20; i++) {
+        await new Promise(r => setTimeout(r, 2500));
+        const res = await fetch(finalUrl, {
+          headers: { "x-api-key": apiKey }
+        });
+        const data = await res.json();
+        if (data.done) return data;
+        logMsg(`Processing asset on Open Cloud servers... (Attempt ${i + 1}/20)`);
+      }
+      throw new Error("Timed out waiting for asset processing. Check Creator Hub -> Creations.");
+    }
+
+    async function uploadAsset() {
+      saveSettings();
+
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const creatorType = document.getElementById("creatorType").value;
+      const creatorId = document.getElementById("creatorId").value.trim();
+      const assetCategory = document.getElementById("assetCategory").value;
+      const displayName = document.getElementById("displayName").value.trim();
+      const description = document.getElementById("description").value.trim() || "Uploaded via AssetDrop";
+      const file = document.getElementById("assetFile").files[0];
+
+      if (!apiKey || !creatorId || !displayName || !file) {
+        return logMsg("Please fill in your API Key, Creator ID, Asset Name, and select a file.", true);
+      }
+
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (ext === "lua" || ext === "luau" || ext === "txt") {
+        return logMsg(
+          "Raw .lua/.luau text files are not accepted directly by Open Cloud. Save your script inside a .rbxm or .rbxmx model container first, then upload under '3D Model / Scripts Container'.",
+          true
+        );
+      }
+
+      const maxBytes = CATEGORY_CONFIG[assetCategory].maxMB * 1024 * 1024;
+      if (file.size > maxBytes) {
+        return logMsg(`File exceeds the ${CATEGORY_CONFIG[assetCategory].maxMB} MB limit for ${assetCategory}.`, true);
+      }
+
+      const btn = document.getElementById("uploadBtn");
+      const copyBtn = document.getElementById("copyIdBtn");
+      btn.disabled = true;
+      copyBtn.style.display = "none";
+      logMsg(`Uploading ${file.name} as ${assetCategory}...`);
+
+      try {
+        const requestPayload = {
+          assetType: assetCategory,
+          displayName: displayName,
+          description: description,
+          creationContext: {
+            creator: {
+              [creatorType]: String(creatorId)
+            }
+          }
+        };
+
+        const exactMime = getMimeType(file);
+        const typedBlob = new Blob([file], { type: exactMime });
+
+        const formData = new FormData();
+        formData.append("request", JSON.stringify(requestPayload));
+        formData.append("fileContent", typedBlob, file.name);
+
+        const targetUrl = "https://apis.roblox.com/assets/v1/assets";
+        const finalUrl = buildProxyUrl(targetUrl);
+
+        const response = await fetch(finalUrl, {
+          method: "POST",
+          headers: {
+            "x-api-key": apiKey
+          },
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(JSON.stringify(result, null, 2));
+        }
+
+        if (result.path) {
+          logMsg("Upload accepted! Waiting for Open Cloud processing...");
+          const opResult = await pollOperation(result.path, apiKey);
+          if (opResult.response && opResult.response.assetId) {
+            const assetId = opResult.response.assetId;
+            lastUploadedAssetId = assetId;
+            copyBtn.style.display = "block";
+
+            const locationHint = assetCategory === "Model"
+              ? "Saved to Inventory -> My Packages (or Group Packages). Packages are for personal/group Studio use and cannot be listed on Creator Store."
+              : "Saved to your Creator Inventory and ready to use via rbxassetid://";
+
+            logMsg(
+              `UPLOAD SUCCESS!\nAsset Type: ${assetCategory}\nAsset ID: ${assetId}\nURI: rbxassetid://${assetId}\n\n${locationHint}\n\nManage Asset:\nhttps://create.roblox.com/dashboard/creations`
+            );
+          } else {
+            logMsg("Operation finished:\n" + JSON.stringify(opResult, null, 2));
+          }
+        } else {
+          logMsg("Response:\n" + JSON.stringify(result, null, 2));
+        }
+      } catch (err) {
+        logMsg(`Upload Failed:\n${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
