@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AssetDrop — Multi-Format Open Cloud Studio Uploader</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <style>
+    :root {
+      --bg-base: #07090e;
+      --card-bg: rgba(17, 21, 31, 0.82);
+      --input-bg: rgba(9, 12, 18, 0.88);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-focus: #3b82f6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --cyan: #06b6d4;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warn-bg: rgba(245, 158, 11, 0.09);
+      --warn-border: rgba(245, 158, 11, 0.32);
+      --warn-text: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+      top: -80px;
+      left: -60px;
+    }
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
+      bottom: -60px;
+      right: -60px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 24px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(6,182,212,0.12));
+      border: 1px solid rgba(59, 130, 246, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.22);
+    }
+    .header-text h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-text p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    details.guide {
+      background: rgba(59, 130, 246, 0.06);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    details.guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #93c5fd;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.guide summary::-webkit-details-marker { display: none; }
+    details.guide p {
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+    details.guide code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+    }
+    details.guide a { color: #60a5fa; text-decoration: none; border-bottom: 1px dashed #60a5fa; }
+
+    .field-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      transition: all 0.2s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      width: auto;
+      display: flex;
+      align-items: center;
+    }
+    .toggle-eye:hover { color: var(--text-main); }
+
+    .row {
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 10px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cat-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .cat-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+    .cat-card.active {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.1));
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.22);
+    }
+    .cat-card svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--text-muted);
+      transition: stroke 0.2s;
+    }
+    .cat-card.active svg { stroke: #60a5fa; }
+    .cat-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .cat-ext {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .warn-box {
+      font-size: 0.78rem;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .drop-zone {
+      border: 1.5px dashed rgba(255, 255, 255, 0.2);
+      background: rgba(9, 12, 18, 0.65);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .drop-zone.has-file {
+      border-style: solid;
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .drop-icon {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 8px;
+      stroke: #60a5fa;
+    }
+    .drop-zone.has-file .drop-icon { stroke: var(--success); }
+    .drop-main {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .drop-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      transition: width 0.2s ease;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 11px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.5);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+    .btn-copy {
+      display: none;
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.09);
+    }
+    .btn-copy:hover {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+    .btn-clear-full {
+      grid-column: 1 / -1;
+    }
+
+    .terminal {
+      margin-top: 18px;
+      background: #06080c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+    }
+    .terminal-bar {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #10b981; }
+    .terminal-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+    #logBody {
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #34d399;
+    }
+    #logBody a {
+      color: #60a5fa;
+      text-decoration: underline;
+    }
+
+    .disclaimer {
+      margin-top: 20px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>AssetDrop</h1>
+        <p>Studio-grade Open Cloud asset uploader for mobile &amp; web</p>
+      </div>
+    </div>
+
+    <details class="guide">
+      <summary>
+        <span>Quick Setup Guide (API Key &amp; Scopes)</span>
+        <span>&#9662;</span>
+      </summary>
+      <p>
+        1. Open <a href="https://create.roblox.com/dashboard/credentials" target="_blank">Creator Hub Credentials</a> and generate an API Key.<br>
+        2. Add <code>assets:write</code> permission and set Accepted IP to <code>0.0.0.0/0</code>.<br>
+        3. Your key stays saved 100% locally in your own browser storage.
+      </p>
+    </details>
+
+    <div class="field-group">
+      <label for="apiKey">Open Cloud API Key</label>
+      <div class="input-wrap">
+        <input type="password" id="apiKey" placeholder="Paste your Open Cloud API Key..." />
+        <button type="button" class="toggle-eye" onclick="toggleKeyVisibility()" aria-label="Toggle API key visibility">
+          <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="field-group row">
+      <div>
+        <label for="creatorType">Owner Type</label>
+        <select id="creatorType">
+          <option value="userId">User ID</option>
+          <option value="groupId">Group ID</option>
+        </select>
+      </div>
+      <div>
+        <label for="creatorId">User / Group ID</label>
+        <input type="number" id="creatorId" placeholder="e.g. 12345678" />
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Asset Category</label>
+      <div class="cat-grid" id="catGrid">
+        <div class="cat-card active" data-cat="Model" onclick="selectCategory('Model')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          </svg>
+          <span class="cat-title">Model / Script</span>
+          <span class="cat-ext">.glb .fbx .rbxm</span>
+        </div>
+
+        <div class="cat-card" data-cat="Decal" onclick="selectCategory('Decal')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span class="cat-title">Decal</span>
+          <span class="cat-ext">.png .jpg .tga</span>
+        </div>
+
+        <div class="cat-card" data-cat="Image" onclick="selectCategory('Image')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span class="cat-title">Texture / Img</span>
+          <span class="cat-ext">.png .jpg .bmp</span>
+        </div>
+
+        <div class="cat-card" data-cat="Audio" onclick="selectCategory('Audio')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span class="cat-title">Audio</span>
+          <span class="cat-ext">.mp3 .ogg .wav</span>
+        </div>
+
+        <div class="cat-card" data-cat="Animation" onclick="selectCategory('Animation')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span class="cat-title">Animation</span>
+          <span class="cat-ext">.rbxm .rbxmx</span>
+        </div>
+
+        <div class="cat-card" data-cat="Video" onclick="selectCategory('Video')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <span class="cat-title">Video</span>
+          <span class="cat-ext">.mp4 .mov</span>
+        </div>
+      </div>
+
+      <div id="categoryHint" class="warn-box"></div>
+    </div>
+
+    <div class="field-group">
+      <label>Select Asset File</label>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="assetFile" onchange="handleFileSelect(this)" />
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <div class="drop-main" id="dropMainText">Tap to choose or drop file here</div>
+        <div class="drop-sub" id="dropSubText">Max 20 MB &bull; .glb, .gltf, .fbx, .rbxm, .rbxmx</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label for="displayName">Asset Name</label>
+      <input type="text" id="displayName" placeholder="Auto-fills from filename or enter custom..." maxlength="50" />
+    </div>
+
+    <div class="field-group">
+      <label for="description">Description</label>
+      <textarea id="description" rows="2" placeholder="Uploaded via AssetDrop"></textarea>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <button id="uploadBtn" class="btn-primary" onclick="uploadAsset()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      <span>Upload to Inventory</span>
+    </button>
+
+    <div class="action-grid">
+      <button type="button" id="copyRawIdBtn" class="btn-secondary btn-copy" onclick="copyRawAssetId()">Copy Asset ID</button>
+      <button type="button" id="copyUriBtn" class="btn-secondary btn-copy" onclick="copyRbxAssetUri()">Copy rbxassetid://</button>
+      <button type="button" class="btn-secondary btn-clear-full" onclick="clearSavedData()">Clear Saved Key &amp; ID</button>
+    </div>
+
+    <div class="terminal" id="terminalBox">
+      <div class="terminal-bar">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+        <span class="terminal-title">open-cloud-output</span>
+      </div>
+      <div id="logBody"></div>
+    </div>
+
+    <div class="disclaimer">
+      Independent community utility using official Open Cloud APIs. Not affiliated with or endorsed by Roblox Corporation.
+    </div>
+  </div>
+
+  <script>
+    const PROXY_BASE_URL = "https://roblox-glb-relay.mysticzxd0.workers.dev";
+    let currentCategory = "Model";
+    let lastUploadedAssetId = null;
+
+    const CATEGORY_CONFIG = {
+      Model: {
+        accept: ".glb,.gltf,.fbx,.rbxm,.rbxmx,model/gltf-binary,model/gltf+json,model/fbx,model/x-rbxm",
+        maxMB: 20,
+        extLabel: ".glb, .gltf, .fbx, .rbxm, .rbxmx",
+        hint: "Uploads to Inventory -> My Packages (or Group Packages). Packages are for Studio use and cannot be listed on Creator Store. Wrap .lua/.luau scripts inside a .rbxm/.rbxmx model first."
+      },
+      Decal: {
+        accept: ".png,.jpg,.jpeg,.bmp,.tga,image/png,image/jpeg,image/bmp,image/tga",
+        maxMB: 20,
+        extLabel: ".png, .jpg, .jpeg, .bmp, .tga",
+        hint: "Max 8000x8000 px. Uploading as a Decal creates both a Decal ID and an underlying Image ID."
+      },
+      Image: {
+        accept: ".png,.jpg,.jpeg,.bmp,.tga,image/png,image/jpeg,image/bmp,image/tga",
+        maxMB: 20,
+        extLabel: ".png, .jpg, .jpeg, .bmp, .tga",
+        hint: "Max 8000x8000 px. Best for SurfaceAppearance, ColorMap, and UI textures."
+      },
+      Audio: {
+        accept: ".mp3,.ogg,.wav,.flac,audio/mpeg,audio/ogg,audio/wav,audio/flac",
+        maxMB: 20,
+        extLabel: ".mp3, .ogg, .wav, .flac",
+        hint: "Up to 7 minutes duration. Monthly upload quota applies (100/mo if ID-verified, 10/mo if unverified)."
+      },
+      Animation: {
+        accept: ".rbxm,.rbxmx,model/x-rbxm",
+        maxMB: 20,
+        extLabel: ".rbxm, .rbxmx",
+        hint: "Only native KeyframeSequence or CurveAnimation files exported as .rbxm or .rbxmx are supported."
+      },
+      Video: {
+        accept: ".mp4,.mov,video/mp4,video/mov",
+        maxMB: 20,
+        extLabel: ".mp4, .mov",
+        hint: "Requires a 13+ ID-verified account (max 5 minutes, up to 4096x2160 resolution, 2,000 Robux upload fee). Browser relay capped at 20 MB."
+      }
+    };
+
+    const MIME_MAP = {
+      glb: "model/gltf-binary",
+      gltf: "model/gltf+json",
+      fbx: "model/fbx",
+      rbxm: "model/x-rbxm",
+      rbxmx: "model/x-rbxm",
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      bmp: "image/bmp",
+      tga: "image/tga",
+      mp3: "audio/mpeg",
+      ogg: "audio/ogg",
+      wav: "audio/wav",
+      flac: "audio/flac",
+      mp4: "video/mp4",
+      mov: "video/mov"
+    };
+
+    /* =========================================================
+       CORE UPLOAD & UI LOGIC
+       ========================================================= */
+    const savedFields = ["apiKey", "creatorType", "creatorId"];
+    window.addEventListener("DOMContentLoaded", () => {
+      savedFields.forEach(id => {
+        const saved = localStorage.getItem("assetdrop_" + id);
+        if (saved) document.getElementById(id).value = saved;
+      });
+      selectCategory("Model");
+    });
+
+    function toggleKeyVisibility() {
+      const inp = document.getElementById("apiKey");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll(".cat-card").forEach(el => {
+        el.classList.toggle("active", el.dataset.cat === cat);
+      });
+
+      const cfg = CATEGORY_CONFIG[cat];
+      const fileInput = document.getElementById("assetFile");
+      fileInput.accept = cfg.accept;
+      fileInput.value = "";
+      resetDropZone();
+
+      document.getElementById("categoryHint").textContent = cfg.hint;
+    }
+
+    function resetDropZone() {
+      const cfg = CATEGORY_CONFIG[currentCategory];
+      const dz = document.getElementById("dropZone");
+      dz.classList.remove("has-file");
+      document.getElementById("dropMainText").textContent = "Tap to choose or drop file here";
+      document.getElementById("dropSubText").textContent = `Max ${cfg.maxMB} MB • ${cfg.extLabel}`;
+    }
+
+    function handleFileSelect(input) {
+      const file = input.files[0];
+      if (!file) return resetDropZone();
+
+      const dz = document.getElementById("dropZone");
+      dz.classList.add("has-file");
+      document.getElementById("dropMainText").textContent = file.name;
+      const mb = (file.size / (1024 * 1024)).toFixed(2);
+      document.getElementById("dropSubText").textContent = `${mb} MB • Ready to upload`;
+
+      const nameInput = document.getElementById("displayName");
+      if (!nameInput.value.trim()) {
+        const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").slice(0, 50);
+        nameInput.value = cleanName;
+      }
+    }
+
+    const dzEl = document.getElementById("dropZone");
+    dzEl.addEventListener("dragover", e => { e.preventDefault(); dzEl.classList.add("dragover"); });
+    dzEl.addEventListener("dragleave", () => dzEl.classList.remove("dragover"));
+    dzEl.addEventListener("drop", () => dzEl.classList.remove("dragover"));
+
+    function saveSettings() {
+      savedFields.forEach(id => {
+        localStorage.setItem("assetdrop_" + id, document.getElementById(id).value.trim());
+      });
+    }
+
+    function showCopyButtons(show) {
+      const displayVal = show ? "block" : "none";
+      document.getElementById("copyRawIdBtn").style.display = displayVal;
+      document.getElementById("copyUriBtn").style.display = displayVal;
+    }
+
+    function clearSavedData() {
+      savedFields.forEach(id => {
+        localStorage.removeItem("assetdrop_" + id);
+        if (id !== "creatorType") document.getElementById(id).value = "";
+      });
+      lastUploadedAssetId = null;
+      showCopyButtons(false);
+      logMsg("Saved API key and Creator ID cleared from this browser.");
+    }
+
+    function copyRawAssetId() {
+      if (!lastUploadedAssetId) return;
+      navigator.clipboard.writeText(String(lastUploadedAssetId)).then(() => {
+        const btn = document.getElementById("copyRawIdBtn");
+        btn.textContent = `Copied: ${lastUploadedAssetId}`;
+        setTimeout(() => { btn.textContent = "Copy Asset ID"; }, 2000);
+      });
+    }
+
+    function copyRbxAssetUri() {
+      if (!lastUploadedAssetId) return;
+      const uri = `rbxassetid://${lastUploadedAssetId}`;
+      navigator.clipboard.writeText(uri).then(() => {
+        const btn = document.getElementById("copyUriBtn");
+        btn.textContent = `Copied: ${uri}`;
+        setTimeout(() => { btn.textContent = "Copy rbxassetid://"; }, 2000);
+      });
+    }
+
+    function buildProxyUrl(robloxTarget) {
+      const cleanBase = PROXY_BASE_URL.replace(/\/+$/, "");
+      return `${cleanBase}/?url=${encodeURIComponent(robloxTarget)}`;
+    }
+
+    function getConfigureUrl(assetId, category) {
+      const slugMap = {
+        Model: "model",
+        Decal: "decal",
+        Image: "image",
+        Audio: "audio",
+        Animation: "animation",
+        Video: "video"
+      };
+      const slug = slugMap[category] || "asset";
+      return `https://create.roblox.com/dashboard/creations/store/${assetId}/configure`;
+    }
+
+    function logMsg(msg, isError = false, isHtml = false) {
+      const box = document.getElementById("terminalBox");
+      const body = document.getElementById("logBody");
+      box.style.display = "block";
+      body.style.color = isError ? "#ef4444" : "#10b981";
+      if (isHtml) {
+        body.innerHTML = msg;
+      } else {
+        body.textContent = msg;
+      }
+    }
+
+    function getMimeType(file) {
+      const ext = file.name.split(".").pop().toLowerCase();
+      return MIME_MAP[ext] || file.type || "application/octet-stream";
+    }
+
+    async function pollOperation(operationPath, apiKey) {
+      const cleanPath = operationPath.replace(/^\/+/, "");
+      const targetUrl = `https://apis.roblox.com/assets/v1/${cleanPath}`;
+      const finalUrl = buildProxyUrl(targetUrl);
+
+      for (let i = 0; i < 15; i++) {
+        await new Promise(r => setTimeout(r, 2500));
+        const res = await fetch(finalUrl, {
+          headers: { "x-api-key": apiKey }
+        });
+        const data = await res.json();
+        if (data.done) return data;
+        logMsg(`Processing ${currentCategory} on Roblox servers... (Attempt ${i + 1}/15)`);
+      }
+      throw new Error("Timed out waiting for Roblox processing. Check Creator Hub -> Creations.");
+    }
+
+    function sendWithProgress(url, apiKey, formData, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("x-api-key", apiKey);
+        xhr.timeout = 180000;
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && onProgress) {
+            onProgress(Math.round((e.loaded / e.total) * 100));
+          }
+        };
+
+        xhr.onload = () => {
+          let parsed = null;
+          try { parsed = JSON.parse(xhr.responseText); } catch (_) {}
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(parsed || {});
+          } else {
+            reject(new Error(parsed ? JSON.stringify(parsed, null, 2) : `HTTP ${xhr.status}: ${xhr.responseText || "Upload rejected"}`));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error("Network error or file too large for mobile/proxy connection."));
+        xhr.ontimeout = () => reject(new Error("Upload timed out after 3 minutes. Try a smaller/compressed file."));
+        xhr.send(formData);
+      });
+    }
+
+    async function uploadAsset() {
+      saveSettings();
+
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const creatorType = document.getElementById("creatorType").value;
+      const creatorId = document.getElementById("creatorId").value.trim();
+      const displayName = document.getElementById("displayName").value.trim();
+      const description = document.getElementById("description").value.trim() || "Uploaded via AssetDrop";
+      const file = document.getElementById("assetFile").files[0];
+
+      if (!apiKey || !creatorId || !displayName || !file) {
+        return logMsg("Please fill in your API Key, Creator ID, Asset Name, and select a file.", true);
+      }
+
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (ext === "lua" || ext === "luau" || ext === "txt") {
+        return logMsg(
+          "Raw .lua/.luau text files cannot be uploaded directly.\nWrap your script inside a .rbxm or .rbxmx model container first, then upload under 'Model / Script'.",
+          true
+        );
+      }
+
+      const maxBytes = CATEGORY_CONFIG[currentCategory].maxMB * 1024 * 1024;
+      if (file.size > maxBytes) {
+        return logMsg(`File exceeds the ${CATEGORY_CONFIG[currentCategory].maxMB} MB Open Cloud limit (${(file.size / (1024 * 1024)).toFixed(2)} MB selected).`, true);
+      }
+
+      const btn = document.getElementById("uploadBtn");
+      const progWrap = document.getElementById("progressWrap");
+      const progFill = document.getElementById("progressFill");
+
+      btn.disabled = true;
+      showCopyButtons(false);
+      progWrap.style.display = "block";
+      progFill.style.width = "0%";
+      logMsg(`Uploading ${file.name} to Open Cloud...`);
+
+      try {
+        const requestPayload = {
+          assetType: currentCategory,
+          displayName: displayName,
+          description: description,
+          creationContext: {
+            creator: {
+              [creatorType]: String(creatorId)
+            }
+          }
+        };
+
+        const exactMime = getMimeType(file);
+        const typedBlob = new Blob([file], { type: exactMime });
+
+        const formData = new FormData();
+        formData.append("request", JSON.stringify(requestPayload));
+        formData.append("fileContent", typedBlob, file.name);
+
+        const targetUrl = "https://apis.roblox.com/assets/v1/assets";
+        const finalUrl = buildProxyUrl(targetUrl);
+
+        const result = await sendWithProgress(finalUrl, apiKey, formData, (pct) => {
+          progFill.style.width = pct + "%";
+          logMsg(`Uploading ${file.name} to Open Cloud... (${pct}%)`);
+        });
+
+        if (result.path) {
+          logMsg(`Upload accepted! Converting ${file.name}...`);
+          const opResult = await pollOperation(result.path, apiKey);
+          if (opResult.response && opResult.response.assetId) {
+            const assetId = opResult.response.assetId;
+            lastUploadedAssetId = assetId;
+            showCopyButtons(true);
+
+            const configLink = getConfigureUrl(assetId, currentCategory);
+            logMsg(
+              `SUCCESS!
+Asset ID: ${assetId}
+
+Configure Asset in Creator Dashboard:
+<a href="${configLink}" target="_blank" rel="noopener noreferrer">${configLink}</a>`,
+              false,
+              true
+            );
+          } else {
+            logMsg("Operation finished:\n" + JSON.stringify(opResult, null, 2));
+          }
+        } else {
+          logMsg("Response:\n" + JSON.stringify(result, null, 2));
+        }
+      } catch (err) {
+        logMsg(`Upload Failed:
+${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => { progWrap.style.display = "none"; }, 1500);
+      }
+    }
+  </script>
+</body>
+</html>
