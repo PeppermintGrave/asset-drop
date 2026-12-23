@@ -55,7 +55,7 @@
       overflow-x: hidden;
     }
 
-    /* Continuous - Mosaic Background Layer */
+    /* Continuous Mosaic Background Layer */
     .mosaic-bg {
       position: fixed;
       inset: 0;
@@ -892,6 +892,36 @@
       text-align: center;
     }
 
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .social-links a {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 6px;
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .social-links a:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgba(0, 162, 255, 0.22);
+    }
+
+    .social-badge {
+      height: 24px;
+      width: auto;
+      display: block;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+    }
+
     .footer-pill {
       display: inline-flex;
       align-items: center;
@@ -925,8 +955,9 @@
     <div class="header">
       <div class="logo-badge">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="4 17 10 11 4 5"></polyline>
-          <line x1="12" y1="19" x2="20" y2="19"></line>
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+          <line x1="14" y1="4" x2="10" y2="20"></line>
         </svg>
       </div>
       <div class="header-text">
@@ -1202,6 +1233,23 @@
     </div>
 
     <footer class="footer-brand">
+      <nav class="social-links" aria-label="PeppermintGrave links">
+        <a href="https://www.roblox.com/users/10386561732/profile" target="_blank" rel="noopener noreferrer" aria-label="Roblox profile">
+          <img class="social-badge" alt="Roblox" src="https://img.shields.io/badge/Roblox-111216?style=for-the-badge&logo=roblox&logoColor=FFFFFF&color=111216&labelColor=111216" />
+        </a>
+        <a href="https://www.youtube.com/@PeppermintGraveYT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" aria-label="YouTube channel">
+          <img class="social-badge" alt="YouTube" src="https://img.shields.io/badge/YouTube-111216?style=for-the-badge&logo=youtube&logoColor=FF0033&color=111216&labelColor=111216" />
+        </a>
+        <a href="https://www.twitch.tv/peppermintgrave" target="_blank" rel="noopener noreferrer" aria-label="Twitch PeppermintGrave">
+          <img class="social-badge" alt="Twitch" src="https://img.shields.io/badge/Twitch-111216?style=for-the-badge&logo=twitch&logoColor=9147FF&color=111216&labelColor=111216" />
+        </a>
+        <a href="https://discord.com/users/1487251721486078153" target="_blank" rel="noopener noreferrer" aria-label="Discord PeppermintGrave">
+          <img class="social-badge" alt="Discord" src="https://img.shields.io/badge/Discord-111216?style=for-the-badge&logo=discord&logoColor=5865F2&color=111216&labelColor=111216" />
+        </a>
+        <a href="https://buymeacoffee.com/peppermintgrave" target="_blank" rel="noopener noreferrer" aria-label="Buy Me a Coffee peppermintgrave">
+          <img class="social-badge" alt="Buy Me a Coffee" src="https://img.shields.io/badge/buymeacoffee-111216?style=for-the-badge&logo=buymeacoffee&logoColor=FFDD00&color=111216&labelColor=111216" />
+        </a>
+      </nav>
       <span class="footer-pill">
         <span class="footer-dot" aria-hidden="true"></span>
         <span>&copy; PeppermintGrave &bull; All Rights Reserved</span>
