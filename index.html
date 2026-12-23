@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="favicon.png" />
   <style>
     @font-face{font-family:PatrickHand;src:url("https://raw.githubusercontent.com/PeppermintGrave/test/main/PatrickHand-Regular.ttf") format("truetype");font-display:swap}
+    @font-face{font-family:BrandaTitle;src:url("https://raw.githubusercontent.com/PeppermintGrave/test/main/Branda-yolq.ttf") format("truetype");font-display:swap}
     :root {
       /* Authentic Roblox Dark Theme Palette */
       --bg-base: #111216;
@@ -125,24 +126,31 @@
       background: #1c1f26;
       border: 1px solid var(--border-strong);
       color: #38bdf8;
-      padding: 7px 12px;
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
       transition: all 0.15s ease;
       flex-shrink: 0;
+      max-width: 100%;
     }
 
     .top-nav-btn:hover {
       background: rgba(0, 162, 255, 0.14);
       border-color: var(--rbx-blue);
       color: #ffffff;
+    }
+
+    .top-nav-icon {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
     }
 
     .view-hidden {
@@ -184,8 +192,47 @@
     .header {
       display: flex;
       align-items: center;
-      gap: 15px;
+      gap: 12px;
       margin-bottom: 20px;
+      min-width: 0;
+    }
+
+    .header-text {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px 16px 20px;
+      }
+
+      .header {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .logo-badge {
+        width: 38px;
+        height: 38px;
+      }
+
+      .header-text h1 {
+        font-size: 1.55rem;
+      }
+
+      .header-text p {
+        font-size: 0.72rem;
+        line-height: 1.25;
+      }
+
+      .top-nav-btn {
+        margin-left: auto;
+        width: auto;
+        padding: 5px 8px;
+        font-size: 0.66rem;
+        border-radius: 7px;
+      }
     }
 
     .logo-badge {
@@ -202,6 +249,7 @@
     }
 
     .header-text h1 {
+      font-family: BrandaTitle, PatrickHand, sans-serif;
       font-size: 2.15rem;
       line-height: 1.05;
       font-weight: 800;
@@ -876,10 +924,10 @@
   <div class="container">
     <div class="header">
       <div class="logo-badge">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+          <line x1="14" y1="4" x2="10" y2="20"></line>
         </svg>
       </div>
       <div class="header-text">
@@ -887,6 +935,12 @@
         <p id="headerSubtitle">Bulk-publish 3D models, decals, audio &amp; animations to Roblox</p>
       </div>
       <a href="?rbxm-converter" id="modeSwitchBtn" class="top-nav-btn">
+        <svg id="modeSwitchIcon" class="top-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 1l4 4-4 4"></path>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <path d="M7 23l-4-4 4-4"></path>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
         <span id="modeSwitchLabel">RBXM Converter</span>
       </a>
     </div>
@@ -945,6 +999,8 @@
         <div class="cat-card active" data-cat="Model" role="button" tabindex="0">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
           </svg>
           <span class="cat-title">Model / Script</span>
           <span class="cat-ext">.glb .fbx .rbxm</span>
@@ -2059,6 +2115,7 @@
 
       // URL Routing (?rbxm-converter or ?rbx-converter) works on any GitHub Pages repo
       const modeSwitchBtn = document.getElementById("modeSwitchBtn");
+      const modeSwitchIcon = document.getElementById("modeSwitchIcon");
       const modeSwitchLabel = document.getElementById("modeSwitchLabel");
       const headerSubtitle = document.getElementById("headerSubtitle");
       const uploaderView = document.getElementById("uploaderView");
@@ -2077,10 +2134,16 @@
           modeSwitchLabel.textContent = "Back to Uploader";
           modeSwitchBtn.setAttribute("href", window.location.pathname);
           headerSubtitle.textContent = "Convert 3D models & package Luau scripts into .rbxm / .rbxmx";
+          if (modeSwitchIcon) {
+            modeSwitchIcon.innerHTML = '<polyline points="15 18 9 12 15 6"></polyline>';
+          }
         } else {
           modeSwitchLabel.textContent = "RBXM Converter";
           modeSwitchBtn.setAttribute("href", "?rbxm-converter");
           headerSubtitle.textContent = "Bulk-publish 3D models, decals, audio & animations to Roblox";
+          if (modeSwitchIcon) {
+            modeSwitchIcon.innerHTML = '<path d="M17 1l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 23l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path>';
+          }
         }
       }
 
